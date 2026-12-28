@@ -1,0 +1,5 @@
+/target/
+/launcher/node_modules/
+/launcher/dist/
+/launcher/src-tauri/gen/
+/artifacts/
