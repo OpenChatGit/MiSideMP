@@ -61,8 +61,17 @@ nav { display: flex; flex-direction: column; gap: 3px; }
 .dev-toggle:focus-within i { outline: 2px solid var(--accent); outline-offset: 2px; }
 main {
   overflow: auto; padding: 30px clamp(20px, 3.2vw, 48px); min-width: 0;
-  margin: 4px 12px 8px 0; border: 1px solid var(--border); border-radius: 12px;
+  margin: 4px 0 0; border: 1px solid var(--border); border-right: 0; border-bottom: 0;
+  border-radius: 12px 0 0 0;
   background: #1e1e20;
+}
+main:has(#home:not([hidden]))::-webkit-scrollbar { width: 6px; height: 6px; }
+main:has(#home:not([hidden]))::-webkit-scrollbar-track { background: transparent; }
+main:has(#home:not([hidden]))::-webkit-scrollbar-thumb { background: #45454a; border-radius: 999px; }
+main:has(#home:not([hidden]))::-webkit-scrollbar-thumb:hover { background: #626269; }
+main:has(#home:not([hidden]))::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  main:has(#home:not([hidden])) { scrollbar-width: thin; scrollbar-color: #45454a transparent; }
 }
 .page { max-width: 1120px; margin: 0 auto; }
 [hidden] { display: none !important; }
