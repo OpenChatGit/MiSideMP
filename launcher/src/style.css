@@ -51,14 +51,8 @@ nav { display: flex; flex-direction: column; gap: 3px; }
 .tab.active { background: #303641; color: #c4d6fa; }
 .tab.active:hover:not(:disabled) { background: #3a424e; color: #d4e2ff; }
 .sidebar-bottom { margin-top: auto; padding-top: 16px; }
-.dev-toggle { display: flex; align-items: center; gap: 9px; padding: 12px calc(var(--rail-icon-center) - var(--rail-inset) - var(--rail-icon-size) / 2) 3px; color: #b4b4bb; font-size: 13px; cursor: pointer; position: relative; }
-.dev-toggle svg { width: var(--rail-icon-size); height: var(--rail-icon-size); flex-shrink: 0; }
-.dev-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.dev-toggle i { margin-left: auto; width: 30px; height: 17px; border-radius: 12px; background: #414145; position: relative; flex-shrink: 0; }
-.dev-toggle i::after { content: ""; position: absolute; width: 11px; height: 11px; border-radius: 50%; left: 3px; top: 3px; background: #b0b0b7; transition: transform .15s; }
-.dev-toggle input:checked + i { background: #365e9b; }
-.dev-toggle input:checked + i::after { transform: translateX(13px); background: white; }
-.dev-toggle:focus-within i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.play-button { background: #254c3b; color: #b7efd1; }
+.play-button:hover:not(:disabled) { background: #326449; color: #d7ffe8; }
 main {
   overflow: auto; padding: 30px clamp(20px, 3.2vw, 48px); min-width: 0;
   margin: 4px 0 0; border: 1px solid var(--border); border-right: 0; border-bottom: 0;
@@ -126,7 +120,7 @@ h2 { font-size: 28px; letter-spacing: -.8px; color: #f2f2f4; margin: 3px 0 17px;
 .filters { display: flex; gap: 14px; margin: 20px 0; }
 .filters label:first-child { min-width: 180px; }
 .filters label:last-child { width: 115px; }
-label:not(.dev-toggle) { display: flex; flex-direction: column; gap: 6px; color: #b4b4bb; font-size: 13px; }
+label { display: flex; flex-direction: column; gap: 6px; color: #b4b4bb; font-size: 13px; }
 input, select { background: #252527; color: #e8e8eb; border: 1px solid #414145; border-radius: 7px; padding: 9px 10px; min-width: 0; }
 .server-list, article, .form, pre { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; }
 .server-list { overflow: hidden; }
@@ -148,7 +142,6 @@ pre { padding: 14px; white-space: pre-wrap; overflow: auto; max-height: 250px; c
   .workspace { grid-template-columns: 176px minmax(0, 1fr); }
   .sidebar { padding: 18px var(--rail-inset) 12px; }
   .tab { gap: 9px; padding-block: 7px; }
-  .dev-toggle { gap: 6px; padding-block: 10px 0; }
   main { padding: 24px 20px; }
 }
 @media (max-width: 680px) {

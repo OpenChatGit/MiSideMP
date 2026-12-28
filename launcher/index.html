@@ -22,10 +22,9 @@
           <button class="tab" data-tab="browser" title="Server Browser"><svg><use href="#i-servers"/></svg><span>Server Browser</span></button>
           <button class="tab" data-tab="launch" title="Game Launch"><svg><use href="#i-play"/></svg><span>Game Launch</span></button>
           <button class="tab" data-tab="settings" title="Settings"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
-          <button class="tab" data-tab="dev" id="devTab" title="Development" hidden><svg><use href="#i-code"/></svg><span>Development</span></button>
         </nav>
         <div class="sidebar-bottom">
-          <label class="dev-toggle" title="Developer Mode"><svg><use href="#i-code"/></svg><span>Developer Mode</span><input id="devMode" type="checkbox" aria-label="Developer Mode"><i aria-hidden="true"></i></label>
+          <button id="playGame" class="tab play-button" title="Launch MiSide without multiplayer"><svg><use href="#i-play"/></svg><span>Play</span></button>
         </div>
       </aside>
       <main>
@@ -51,7 +50,7 @@
               <label>Address<input id="address" value="127.0.0.1"></label>
               <label>Port<input id="directPort" type="number" min="1024" max="65534" value="27846"></label>
               <button id="direct" class="primary" data-icon="link">Connect and Launch</button></article>
-          </div><button id="solo" data-icon="play-circle">Launch Singleplayer</button>
+          </div>
         </section>
         <section id="settings" class="page" hidden>
           <span class="eyebrow">CONFIGURATION</span><h2>Settings</h2>
@@ -62,15 +61,6 @@
             <p class="muted">HTTPS is required for remote services. HTTP is available on localhost.</p>
             <div class="actions"><button id="save" class="primary" data-icon="save">Save</button><button id="health" data-icon="activity">Check Connection</button></div>
           </div>
-        </section>
-        <section id="dev" class="page" hidden>
-          <span class="eyebrow">DEVELOPER MODE</span><h2>Development</h2>
-          <div class="cards"><article><h3>Local Hosting Service</h3><p>Starts the Rust service inside the launcher on localhost.</p>
-            <label>Port<input id="servicePort" type="number" min="1024" max="65535" value="8080"></label>
-            <div class="actions"><button id="startService" class="primary" data-icon="play">Start</button><button id="stopService" data-icon="stop">Stop</button></div>
-          </article><article><h3>Diagnostics</h3><p>Check the backend and read the BepInEx log.</p>
-            <div class="actions"><button id="devHealth" data-icon="activity">Health Check</button><button id="logs" data-icon="file">Load Game Log</button></div>
-          </article></div><pre id="console" aria-live="polite">Developer Mode active.</pre>
         </section>
       </main>
     </div>

@@ -100,11 +100,16 @@ fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default
 fn pending_path() -> Result<PathBuf, String> {
     Ok(dirs::data_local_dir().ok_or("Local data directory not found.")?.join("MiSideMP").join("launch").join("pending.json"))
 }
-fn validate_game(raw: &str) -> Result<PathBuf, String> {
+fn validate_game_executable(raw: &str) -> Result<PathBuf, String> {
+    if raw.trim().is_empty() { return Err("Set the game path in Settings first.".into()); }
     let path = std::path::absolute(raw).map_err(|e| e.to_string())?;
     if !path.is_file() || !path.file_name().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case("MiSideFull.exe")) {
         return Err("Please select MiSideFull.exe as the game path.".into());
     }
+    Ok(path)
+}
+fn validate_game(raw: &str) -> Result<PathBuf, String> {
+    let path = validate_game_executable(raw)?;
     if !path.parent().unwrap().join("BepInEx/plugins/MiSideMP/MiSideMP.dll").is_file() {
         return Err("MiSideMP is missing from the selected game folder.".into());
     }
@@ -118,6 +123,27 @@ fn game_running() -> bool {
                 String::from_utf8_lossy(&o.stdout).to_lowercase().contains("misidefull.exe"))
     }
     #[cfg(not(windows))] { false }
+}
+#[tauri::command]
+fn launch_vanilla(game_path: String) -> Result<String, String> {
+    if !cfg!(windows) { return Err("Launching the game requires Windows.".into()); }
+    let game = validate_game_executable(&game_path)?;
+    if game_running() { return Err("MiSide is already running. Please close it first.".into()); }
+    let pending = pending_path()?;
+    if pending.exists() {
+        // Cancel an outstanding multiplayer launch for this game before starting singleplayer.
+        let metadata = std::fs::metadata(&pending).map_err(|e| e.to_string())?;
+        if metadata.len() > 4096 { return Err("Invalid pending launch request.".into()); }
+        let request: Value = serde_json::from_slice(&std::fs::read(&pending).map_err(|e| e.to_string())?)
+            .map_err(|_| "Invalid pending launch request.".to_string())?;
+        let requested_game = request.get("GamePath").and_then(Value::as_str)
+            .ok_or("Invalid pending launch request.")?;
+        if requested_game.eq_ignore_ascii_case(&game.to_string_lossy()) {
+            std::fs::remove_file(&pending).map_err(|e| e.to_string())?;
+        }
+    }
+    std::process::Command::new(&game).current_dir(game.parent().unwrap()).spawn().map_err(|e| e.to_string())?;
+    Ok("MiSide launched in singleplayer.".into())
 }
 #[tauri::command]
 async fn launch_game(options: LaunchOptions) -> Result<String, String> {
@@ -201,7 +227,7 @@ fn stop_local_service(state: tauri::State<'_, LocalService>) -> Result<(), Strin
 fn main() {
     tauri::Builder::default().manage(LocalService(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![default_game_path, scan_lan, backend_health, list_rooms,
-            launch_game, read_game_log, start_local_service, stop_local_service,
+            launch_game, launch_vanilla, read_game_log, start_local_service, stop_local_service,
             updates::news_feed, updates::news_image, updates::open_update_link])
         .run(tauri::generate_context!()).expect("MiSideMP launcher failed");
 }

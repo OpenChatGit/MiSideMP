@@ -2,7 +2,7 @@
 
 The Tauri 2 launcher uses Vite for its interface and Rust for local operations. The separate Rust service provides the server list and WebSocket relay. The game mod runs with BepInEx on Windows.
 
-The interface includes a sidebar and custom title bar. The title bar supports dragging, double-clicking to maximize, and window controls for minimizing, maximizing, and closing.
+The interface includes a sidebar and custom title bar. The title bar supports dragging, double-clicking to maximize, and window controls for minimizing, maximizing, and closing. The sidebar's Play button launches MiSide in singleplayer without creating a multiplayer session.
 
 ## Steam P2P
 
@@ -31,7 +31,7 @@ GitHub-Flavored Markdown supports headings, lists, tables, checklists, code bloc
 
 Run `npm install` once in `launcher`. Then run `npm run dev:desktop` for the desktop app. Tauri starts Vite automatically. CSS and JavaScript changes use hot module replacement. Rust changes trigger a native rebuild.
 
-Run `npm run dev` for the browser preview at `http://127.0.0.1:1420`. Native actions are simulated outside Tauri. Developer Mode provides the local hosting service, a health check, and access to the game log.
+Run `npm run dev` for the browser preview at `http://127.0.0.1:1420`. Native actions are simulated outside Tauri. The hosting service can be started separately with Cargo, as described below.
 
 Tauri requires Rust and the platform prerequisites. Windows uses WebView2. Linux requires the Tauri system libraries, and macOS requires the Xcode Command Line Tools.
 

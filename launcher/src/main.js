@@ -10,14 +10,12 @@ installIcons($("iconLibrary"));
 const on = (el, event, fn) => el.addEventListener(event, fn, { signal: controller.signal });
 const native = Boolean(window.__TAURI_INTERNALS__);
 const appWindow = native ? getCurrentWindow() : null;
-const defaults = { gamePath: "", backend: "http://127.0.0.1:8080", devMode: false, serverName: "MiSideMP Server", scanPort: 27846 };
+const defaults = { gamePath: "", backend: "http://127.0.0.1:8080", serverName: "MiSideMP Server", scanPort: 27846 };
 let saved;
 try { saved = JSON.parse(localStorage.getItem("misidemp-settings") || "{}"); } catch { saved = {}; }
 const settings = { ...defaults, ...saved };
 let selected = null;
-let currentTab = "home";
 let busy = false;
-let previewService = false;
 const previewRooms = [{ id: "00000000-0000-4000-8000-000000000001", name: "Development Server", protocol: 5, full: false }];
 async function call(command, args = {}) {
   if (native) return invoke(command, args);
@@ -26,9 +24,7 @@ async function call(command, args = {}) {
     case "scan_lan": return [];
     case "list_rooms": return previewRooms;
     case "backend_health": return { service: "MiSideMP", protocol: 5, preview: true };
-    case "start_local_service": previewService = true; return "Preview: local service simulated.";
-    case "stop_local_service": previewService = false; return null;
-    case "read_game_log": return "UI preview. No game log available.";
+    case "launch_vanilla": return "UI preview. Singleplayer launch simulated.";
     case "launch_game": return "UI preview. Game launch simulated.";
     default: throw Error("Unknown command.");
   }
@@ -42,20 +38,15 @@ function status(message, notify = true) {
   clearTimeout(notificationTimer);
   notificationTimer = setTimeout(() => { notification.hidden = true; }, 4000);
 }
-function log(message) {
-  $("console").textContent = "[" + new Date().toLocaleTimeString() + "] " + message + "\n" + $("console").textContent.slice(0, 40000);
-}
 function persist() {
   for (const id of ["gamePath", "backend", "serverName", "scanPort"]) settings[id] = $(id).value;
   delete settings.updatesRepo;
-  settings.devMode = $("devMode").checked;
+  delete settings.devMode;
   localStorage.setItem("misidemp-settings", JSON.stringify(settings));
 }
 function tab(name) {
-  if (name === "dev" && !$("devMode").checked) name = "settings";
-  currentTab = name;
   document.querySelectorAll(".page").forEach(el => { el.hidden = el.id !== name; });
-  document.querySelectorAll(".tab").forEach(el => {
+  document.querySelectorAll(".tab[data-tab]").forEach(el => {
     const active = el.dataset.tab === name;
     el.classList.toggle("active", active);
     if (active) el.setAttribute("aria-current", "page");
@@ -85,11 +76,6 @@ if (appWindow) {
 } else {
   for (const id of ["winMin", "winMax", "winClose"]) $(id).disabled = true;
 }
-function devToggle() {
-  $("devTab").hidden = !$("devMode").checked;
-  if (!$("devMode").checked && currentTab === "dev") tab("settings");
-  persist();
-}
 function port(id) {
   const value = Number($(id).value);
   if (!Number.isInteger(value) || value < 1024 || value > 65534) throw Error("Port must be between 1024 and 65534.");
@@ -118,7 +104,7 @@ function render(servers) {
   }
 }
 async function guarded(fn) {
-  try { await fn(); } catch (e) { status(e.message || e); log(String(e.message || e)); }
+  try { await fn(); } catch (e) { status(e.message || e); console.error(e); }
 }
 async function refresh() {
   if (busy) return;
@@ -143,11 +129,14 @@ async function launch(mode, extra = {}) {
 }
 async function health() {
   const result = await call("backend_health", { backend: $("backend").value });
-  status("Backend reachable."); log(JSON.stringify(result, null, 2));
+  status(`Backend reachable. ${result.service || ""}`);
 }
-for (const el of document.querySelectorAll(".tab")) on(el, "click", () => tab(el.dataset.tab));
+for (const el of document.querySelectorAll(".tab[data-tab]")) on(el, "click", () => tab(el.dataset.tab));
 for (const el of document.querySelectorAll("[data-go]")) on(el, "click", () => tab(el.dataset.go));
-on($("devMode"), "change", devToggle);
+on($("playGame"), "click", () => guarded(async () => {
+  persist(); status("Launching MiSide …");
+  status(await call("launch_vanilla", { gamePath: $("gamePath").value }));
+}));
 on($("refresh"), "click", () => guarded(refresh));
 on($("source"), "change", () => guarded(refresh));
 on($("joinSelected"), "click", () => guarded(async () => {
@@ -156,20 +145,11 @@ on($("joinSelected"), "click", () => guarded(async () => {
 }));
 on($("host"), "click", () => guarded(() => launch($("hostMode").value)));
 on($("direct"), "click", () => guarded(() => launch("join")));
-on($("solo"), "click", () => guarded(() => launch("solo")));
 on($("save"), "click", () => { persist(); status("Settings saved."); void updates.load(); });
-for (const id of ["health", "devHealth"]) on($(id), "click", () => guarded(health));
-on($("logs"), "click", () => guarded(async () => { $("console").textContent = await call("read_game_log", { gamePath: $("gamePath").value }); status("Game log loaded."); }));
-on($("startService"), "click", () => guarded(async () => {
-  const p = port("servicePort"); const result = await call("start_local_service", { port: p });
-  $("backend").value = "http://127.0.0.1:" + p; persist(); status(result); log(result);
-}));
-on($("stopService"), "click", () => guarded(async () => { await call("stop_local_service"); status("Local service stopped."); log("Service stopped."); }));
+on($("health"), "click", () => guarded(health));
 for (const id of ["gamePath", "backend", "serverName", "scanPort"]) $(id).value = settings[id];
 const updates = createUpdates({ call, native, getBackend: () => settings.backend, openFeed: () => tab("home") });
 void updates.load();
-$("devMode").checked = settings.devMode;
-$("devTab").hidden = !settings.devMode;
 tab("home");
 render([]);
 if (!settings.gamePath) guarded(async () => { $("gamePath").value = await call("default_game_path"); persist(); });
