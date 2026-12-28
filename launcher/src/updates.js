@@ -1,15 +1,6 @@
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 
-export function normalizeRepo(value) {
-  return String(value || "").trim().replace(/^https:\/\/github\.com\//i, "")
-    .replace(/\/$/, "").replace(/\.git$/i, "");
-}
-export function validRepo(repo) {
-  const parts = repo.split("/");
-  return parts.length === 2 && /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(parts[0]) &&
-    /^[a-z\d_.-]{1,100}$/i.test(parts[1]) && ![".", ".."].includes(parts[1]);
-}
 function safeUrl(raw, base, image = false) {
   try {
     const url = new URL(raw, base);
@@ -17,7 +8,7 @@ function safeUrl(raw, base, image = false) {
     return url.href;
   } catch { return null; }
 }
-function markdownBody(post, repo) {
+function markdownBody(post, repo, loadImage) {
   const body = document.createElement("div");
   body.className = "markdown";
   const html = marked.parse(post.body || "", { gfm: true, breaks: false });
@@ -30,6 +21,16 @@ function markdownBody(post, repo) {
   const linkBase = `https://github.com/${repo}/blob/${tag}/`;
   for (const img of body.querySelectorAll("img")) {
     const raw = img.getAttribute("src") || "";
+    if (raw && !/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(raw)) {
+      try {
+        const path = decodeURIComponent(new URL(raw.replace(/^\//, ""), "https://news.invalid/").pathname.slice(1));
+        img.removeAttribute("src"); img.loading = "lazy"; img.decoding = "async";
+        void loadImage(post.tag_name, path).then(src => { img.src = src; }).catch(() => {
+          img.classList.add("image-failed"); img.alt ||= "Bild konnte nicht geladen werden";
+        });
+        continue;
+      } catch { img.remove(); continue; }
+    }
     const src = safeUrl(raw, imageBase, true);
     if (!raw || !src) { img.remove(); continue; }
     img.src = src; img.loading = "lazy"; img.decoding = "async";
@@ -61,7 +62,7 @@ function dateLabel(date) {
   const d = new Date(date);
   return date && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" }).format(d) : "";
 }
-function postElement(post, repo, first) {
+function postElement(post, repo, first, loadImage) {
   const el = document.createElement(first ? "article" : "details");
   el.className = first ? "update-post featured-post" : "update-post older-post";
   const head = document.createElement(first ? "div" : "summary");
@@ -72,7 +73,7 @@ function postElement(post, repo, first) {
   const title = document.createElement("h3"); title.textContent = post.name || post.tag_name;
   if (meta.childElementCount) head.append(meta);
   head.append(title);
-  const body = markdownBody(post, repo);
+  const body = markdownBody(post, repo, loadImage);
   const cover = body.firstElementChild;
   if (first && cover?.tagName === "P" && cover.childElementCount === 1 && cover.firstElementChild?.tagName === "IMG" && cover.textContent.trim() === "") {
     cover.classList.add("post-cover"); el.append(cover);
@@ -85,63 +86,69 @@ function postElement(post, repo, first) {
   return el;
 }
 
-export function createUpdates({ call, native, getRepo, openSettings, openFeed }) {
+export function createUpdates({ call, native, getBackend, openFeed }) {
   const feed = document.getElementById("updateFeed");
   const status = document.getElementById("feedStatus");
   const refresh = document.getElementById("refreshUpdates");
   const errorBox = document.getElementById("feedError");
-  let activeRepo = null, inFlight = false;
+  let activeBackend = null, inFlight = false;
+  const proxy = "/news-api";
+  function loadImage(tag, path) {
+    if (native) return call("news_image", { backend: getBackend(), tag, path });
+    return fetch(`${proxy}/v1/news/image?${new URLSearchParams({ tag, path })}`).then(async response => {
+      if (!response.ok) throw Error("Bild nicht verfügbar.");
+      const blob = await response.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob);
+      });
+    });
+  }
   function render(posts, repo) {
     feed.replaceChildren();
     if (!posts.length) {
       const p = document.createElement("p"); p.className = "empty-feed";
       p.textContent = "Für dieses Repository gibt es noch keine veröffentlichten Releases."; feed.append(p); return;
     }
-    feed.append(postElement(posts[0], repo, true));
+    feed.append(postElement(posts[0], repo, true, loadImage));
     if (posts.length > 1) {
       const h = document.createElement("h3"); h.className = "older-heading"; h.textContent = "Frühere Updates"; feed.append(h);
-      for (const post of posts.slice(1)) feed.append(postElement(post, repo, false));
+      for (const post of posts.slice(1)) feed.append(postElement(post, repo, false, loadImage));
     }
   }
   async function load() {
-    const repo = normalizeRepo(getRepo());
+    const backend = getBackend();
     if (inFlight) return;
     errorBox.hidden = true;
-    if (!repo) {
-      activeRepo = ""; feed.replaceChildren(); status.textContent = "Kein GitHub-Repository verbunden.";
-      const button = document.createElement("button"); button.className = "configure-feed";
-      button.textContent = "Repository einrichten"; button.addEventListener("click", openSettings); feed.append(button);
-      return;
+    if (activeBackend !== backend) {
+      feed.replaceChildren(); activeBackend = backend;
+      try {
+        const cached = JSON.parse(localStorage.getItem(`misidemp-news:${backend}`) || "null");
+        if (cached?.repository && Array.isArray(cached.posts)) render(cached.posts, cached.repository);
+      } catch { /* cache unavailable */ }
     }
-    if (!validRepo(repo)) {
-      status.textContent = "Ungültiges Repository. Bitte owner/repository eintragen.";
-      errorBox.textContent = status.textContent; errorBox.hidden = false; feed.replaceChildren(); activeRepo = null; return;
-    }
-    if (activeRepo !== repo) {
-      feed.replaceChildren(); activeRepo = repo;
-      try { const cached = JSON.parse(localStorage.getItem(`misidemp-updates:${repo}`) || "null"); if (Array.isArray(cached)) render(cached, repo); } catch { /* cache unavailable */ }
-    }
-    inFlight = true; refresh.disabled = true; status.textContent = `Lade Updates von ${repo} …`;
+    inFlight = true; refresh.disabled = true; status.textContent = "Lade Updates …";
     try {
-      let posts;
-      if (native) posts = await call("github_updates", { repo });
+      let result;
+      if (native) result = await call("news_feed", { backend });
       else {
-        const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`);
-        if (!response.ok) throw Error(`GitHub: HTTP ${response.status}`);
-        posts = (await response.json()).filter(p => !p.draft && !p.prerelease);
+        const response = await fetch(`${proxy}/v1/news`);
+        if (!response.ok) throw Error(`News-Backend: HTTP ${response.status}`);
+        result = await response.json();
       }
-      if (normalizeRepo(getRepo()) !== repo) return;
-      render(posts, repo);
-      try { localStorage.setItem(`misidemp-updates:${repo}`, JSON.stringify(posts)); } catch { /* storage full */ }
-      status.textContent = `GitHub · ${repo} · Aktualisiert um ${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`;
+      if (getBackend() !== backend) return;
+      if (!result.repository || !Array.isArray(result.posts)) throw Error("Ungültige News-Antwort.");
+      document.getElementById("newsRepo").textContent = result.repository;
+      render(result.posts, result.repository);
+      try { localStorage.setItem(`misidemp-news:${backend}`, JSON.stringify(result)); } catch { /* storage full */ }
+      status.textContent = `GitHub · ${result.repository} · Aktualisiert.`;
     } catch (error) {
-      if (normalizeRepo(getRepo()) === repo) {
+      if (getBackend() === backend) {
         status.textContent = `Updates konnten nicht geladen werden. ${error?.message || "GitHub nicht erreichbar."}`;
         errorBox.textContent = status.textContent; errorBox.hidden = false;
       }
     } finally {
       inFlight = false; refresh.disabled = false;
-      if (normalizeRepo(getRepo()) !== repo) void load();
+      if (getBackend() !== backend) void load();
     }
   }
   refresh.addEventListener("click", () => { openFeed(); void load(); });
@@ -154,6 +161,6 @@ export function createUpdates({ call, native, getRepo, openSettings, openFeed })
     if (native) void call("open_update_link", { url }).catch(() => { status.textContent = "Link konnte nicht geöffnet werden."; });
     else window.open(url, "_blank", "noopener,noreferrer");
   });
-  const timer = setInterval(() => { if (!document.hidden && getRepo()) void load(); }, 300000);
+  const timer = setInterval(() => { if (!document.hidden) void load(); }, 300000);
   return { load, dispose() { clearInterval(timer); } };
 }

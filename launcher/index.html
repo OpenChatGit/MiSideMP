@@ -56,8 +56,8 @@
         <section id="settings" class="page" hidden>
           <span class="eyebrow">KONFIGURATION</span><h2>Einstellungen</h2>
           <div class="form"><label>Pfad zu MiSideFull.exe<input id="gamePath" placeholder="C:\\Games\\MiSide\\MiSideFull.exe"></label>
-            <label>GitHub-Repository für Updates<input id="updatesRepo" placeholder="owner/repository" autocomplete="off" spellcheck="false"></label>
-            <p class="muted">Öffentliche GitHub-Releases werden als Update-Beiträge angezeigt.</p>
+            <label>GitHub-Repository für Updates<output id="newsRepo">OpenChatGit/MiSideMP</output></label>
+            <p class="muted">Das News-Repository wird vom Hosting-Dienst vorgegeben.</p>
             <label>Hosting-Dienst<input id="backend" value="http://127.0.0.1:8080"></label>
             <p class="muted">HTTPS für entfernte Dienste. HTTP ist auf localhost verfügbar.</p>
             <div class="actions"><button id="save" class="primary" data-icon="save">Speichern</button><button id="health" data-icon="activity">Verbindung prüfen</button></div>

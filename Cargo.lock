@@ -1855,6 +1855,7 @@ dependencies = [
 name = "misidemp-launcher"
 version = "1.0.0"
 dependencies = [
+ "base64 0.22.1",
  "dirs 6.0.0",
  "misidemp-service",
  "reqwest 0.12.28",
@@ -1872,6 +1873,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "futures-util",
+ "reqwest 0.12.28",
  "serde",
  "serde_json",
  "tokio",

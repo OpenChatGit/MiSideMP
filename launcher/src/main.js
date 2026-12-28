@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { installIcons } from "./icons.js";
-import { createUpdates, normalizeRepo } from "./updates.js";
+import { createUpdates } from "./updates.js";
 import "./style.css";
 
 const controller = new AbortController();
@@ -10,7 +10,7 @@ installIcons($("iconLibrary"));
 const on = (el, event, fn) => el.addEventListener(event, fn, { signal: controller.signal });
 const native = Boolean(window.__TAURI_INTERNALS__);
 const appWindow = native ? getCurrentWindow() : null;
-const defaults = { gamePath: "", backend: "http://127.0.0.1:8080", devMode: false, serverName: "MiSideMP Server", scanPort: 27846, updatesRepo: "" };
+const defaults = { gamePath: "", backend: "http://127.0.0.1:8080", devMode: false, serverName: "MiSideMP Server", scanPort: 27846 };
 let saved;
 try { saved = JSON.parse(localStorage.getItem("misidemp-settings") || "{}"); } catch { saved = {}; }
 const settings = { ...defaults, ...saved };
@@ -38,8 +38,8 @@ function log(message) {
   $("console").textContent = "[" + new Date().toLocaleTimeString() + "] " + message + "\n" + $("console").textContent.slice(0, 40000);
 }
 function persist() {
-  for (const id of ["gamePath", "backend", "serverName", "scanPort", "updatesRepo"]) settings[id] = $(id).value;
-  settings.updatesRepo = normalizeRepo(settings.updatesRepo);
+  for (const id of ["gamePath", "backend", "serverName", "scanPort"]) settings[id] = $(id).value;
+  delete settings.updatesRepo;
   settings.devMode = $("devMode").checked;
   localStorage.setItem("misidemp-settings", JSON.stringify(settings));
 }
@@ -149,7 +149,7 @@ on($("joinSelected"), "click", () => guarded(async () => {
 on($("host"), "click", () => guarded(() => launch($("hostMode").value)));
 on($("direct"), "click", () => guarded(() => launch("join")));
 on($("solo"), "click", () => guarded(() => launch("solo")));
-on($("save"), "click", () => { persist(); $("updatesRepo").value = settings.updatesRepo; status("Einstellungen gespeichert."); void updates.load(); });
+on($("save"), "click", () => { persist(); status("Einstellungen gespeichert."); void updates.load(); });
 for (const id of ["health", "devHealth"]) on($(id), "click", () => guarded(health));
 on($("logs"), "click", () => guarded(async () => { $("console").textContent = await call("read_game_log", { gamePath: $("gamePath").value }); status("Spiel-Log geladen."); }));
 on($("startService"), "click", () => guarded(async () => {
@@ -157,9 +157,8 @@ on($("startService"), "click", () => guarded(async () => {
   $("backend").value = "http://127.0.0.1:" + p; persist(); status(result); log(result);
 }));
 on($("stopService"), "click", () => guarded(async () => { await call("stop_local_service"); status("Lokaler Dienst gestoppt."); log("Dienst gestoppt."); }));
-for (const id of ["gamePath", "backend", "serverName", "scanPort", "updatesRepo"]) $(id).value = settings[id];
-const updates = createUpdates({ call, native, getRepo: () => settings.updatesRepo,
-  openSettings: () => tab("settings"), openFeed: () => tab("home") });
+for (const id of ["gamePath", "backend", "serverName", "scanPort"]) $(id).value = settings[id];
+const updates = createUpdates({ call, native, getBackend: () => settings.backend, openFeed: () => tab("home") });
 void updates.load();
 $("devMode").checked = settings.devMode;
 $("devTab").hidden = !settings.devMode;

@@ -9,6 +9,8 @@ use std::{collections::HashMap, sync::Arc, time::{Duration, Instant}};
 use tokio::sync::{mpsc, Mutex};
 use uuid::Uuid;
 
+mod news;
+
 const PROTOCOL: u32 = 5;
 const MAX_ROOMS: usize = 256;
 type Registry = Arc<Mutex<HashMap<Uuid, Room>>>;
@@ -125,6 +127,8 @@ pub async fn serve(listener: tokio::net::TcpListener, shutdown: impl std::future
     -> std::io::Result<()> {
     let reg: Registry = Arc::new(Mutex::new(HashMap::new()));
     let app = Router::new().route("/health", get(health)).route("/v1/rooms", get(list).post(create))
-        .route("/v1/rooms/{id}/join", post(join)).route("/v1/tunnel/{id}", get(tunnel)).with_state(reg);
+        .route("/v1/rooms/{id}/join", post(join)).route("/v1/tunnel/{id}", get(tunnel))
+        .route("/v1/news", get(news::releases)).route("/v1/news/image", get(news::image))
+        .layer(axum::Extension(Arc::new(news::News::from_env()))).with_state(reg);
     axum::serve(listener, app).with_graceful_shutdown(shutdown).await
 }

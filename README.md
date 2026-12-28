@@ -10,11 +10,13 @@ Steam-P2P ist für einen späteren Schritt vorgesehen. Launcher und Mod sollen b
 
 ## Updates auf Home
 
-Unter **Einstellungen** das öffentliche GitHub-Repository als `owner/repository` eintragen und speichern. Home lädt die veröffentlichten, stabilen GitHub-Releases als Beiträge. Der Launcher prüft beim Start und anschließend alle fünf Minuten auf neue Beiträge. Über „Aktualisieren“ lässt sich die Abfrage sofort auslösen. Zuletzt geladene Beiträge bleiben bei einem Verbindungsfehler verfügbar.
+Der Hosting-Dienst verwendet standardmäßig `OpenChatGit/MiSideMP`. Mit `MISIDEMP_NEWS_REPO=owner/repository` kann der Betreiber ein anderes Repository einstellen. Home liest Repository und veröffentlichte Releases über `/v1/news`. Der Launcher prüft beim Start und anschließend alle fünf Minuten auf neue Beiträge. Über das Aktualisieren-Icon lässt sich die Abfrage sofort auslösen. Zuletzt geladene Texte bleiben bei einem Verbindungsfehler verfügbar.
+
+Das Repository ist derzeit privat. Auf dem Hosting-Dienst muss deshalb `MISIDEMP_GITHUB_TOKEN` mit einem auf dieses Repository beschränkten GitHub-Token mit Leserecht für **Contents** gesetzt werden. Der Token gehört ausschließlich in die Server-Umgebung. Er wird nicht an den Launcher übertragen. Die News-Endpunkte machen veröffentlichte Release-Notizen und darin referenzierte Bilder für alle erreichbaren Clients zugänglich.
 
 Der Titel stammt aus dem Release-Namen, das Datum aus dem Veröffentlichungszeitpunkt und der Inhalt aus den Release-Notizen. Entwürfe und Vorabversionen werden ausgefiltert. Die neuesten 20 Releases werden abgefragt.
 
-GitHub-Flavored Markdown unterstützt Überschriften, Listen, Tabellen, Checklisten, Codeblöcke und Bilder. Bilder können per HTTPS oder relativ zum Repository am Release-Tag eingebunden werden, etwa `![Vorschau](assets/update.png)`. Das Bild muss am jeweiligen Tag vorhanden sein. GitHub-Release-Assets können über ihre vollständige HTTPS-Adresse eingebunden werden.
+GitHub-Flavored Markdown unterstützt Überschriften, Listen, Tabellen, Checklisten, Codeblöcke und Bilder. Bilder können per HTTPS oder relativ zum Repository am Release-Tag eingebunden werden, etwa `![Bild](assets/update.png)`. Das Bild muss am jeweiligen Tag vorhanden sein. Relative Bilder werden über den Dienst geladen und funktionieren auch bei privaten Repositories. Das erste alleinstehende Bild wird als Beitragsbanner angezeigt.
 
 ```markdown
 ## Neue Funktionen

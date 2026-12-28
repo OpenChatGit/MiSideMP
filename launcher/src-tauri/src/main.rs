@@ -202,6 +202,6 @@ fn main() {
     tauri::Builder::default().manage(LocalService(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![default_game_path, scan_lan, backend_health, list_rooms,
             launch_game, read_game_log, start_local_service, stop_local_service,
-            updates::github_updates, updates::open_update_link])
+            updates::news_feed, updates::news_image, updates::open_update_link])
         .run(tauri::generate_context!()).expect("MiSideMP launcher failed");
 }
