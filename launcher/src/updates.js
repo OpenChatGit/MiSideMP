@@ -78,10 +78,12 @@ function postElement(post, repo, first, loadImage) {
   if (first && cover?.tagName === "P" && cover.childElementCount === 1 && cover.firstElementChild?.tagName === "IMG" && cover.textContent.trim() === "") {
     cover.classList.add("post-cover"); el.append(cover);
   }
-  el.append(head, body);
+  const content = first ? document.createElement("div") : el;
+  if (first) { content.className = "post-content"; el.append(content); }
+  content.append(head, body);
   if (post.html_url && safeUrl(post.html_url, "https://github.com/")) {
     const a = document.createElement("a"); a.className = "release-link";
-    a.href = post.html_url; a.dataset.external = a.href; a.textContent = "View on GitHub ↗"; el.append(a);
+    a.href = post.html_url; a.dataset.external = a.href; a.textContent = "View on GitHub ↗"; content.append(a);
   }
   return el;
 }

@@ -88,10 +88,12 @@ h2 { font-size: 28px; letter-spacing: -.8px; color: #f2f2f4; margin: 3px 0 17px;
 .configure-feed:hover:not(:disabled) { background: transparent; text-decoration: underline; }
 .update-feed { display: flex; flex-direction: column; gap: 12px; }
 .update-post { display: block; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+.featured-post { padding: 0; overflow: hidden; }
+.featured-post > .post-content { padding: 22px; }
 .post-heading { display: block; }
 .post-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin-bottom: 9px; }
-.post-cover { margin: -22px -22px 18px; overflow: hidden; border-radius: 11px 11px 0 0; }
-.post-cover img { display: block; width: 100%; height: auto; }
+.post-cover { width: 100%; margin: 0; overflow: hidden; }
+.post-cover img { display: block; width: 100%; height: auto; transform: scale(1.006); }
 .post-heading h3 { font-size: 23px; letter-spacing: -.5px; line-height: 1.25; overflow-wrap: anywhere; }
 .older-heading { margin-top: 12px; font-size: 16px; }
 .older-post { padding: 15px 20px; }
