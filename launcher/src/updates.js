@@ -143,7 +143,7 @@ export function createUpdates({ call, native, getBackend, openFeed }) {
       status.textContent = `GitHub · ${result.repository} · Aktualisiert.`;
     } catch (error) {
       if (getBackend() === backend) {
-        status.textContent = `Updates konnten nicht geladen werden. ${error?.message || "GitHub nicht erreichbar."}`;
+        status.textContent = `Updates konnten nicht geladen werden. ${error?.message || String(error || "Unbekannter Fehler.")}`;
         errorBox.textContent = status.textContent; errorBox.hidden = false;
       }
     } finally {

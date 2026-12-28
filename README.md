@@ -12,7 +12,7 @@ Steam-P2P ist für einen späteren Schritt vorgesehen. Launcher und Mod sollen b
 
 Der Hosting-Dienst verwendet standardmäßig `OpenChatGit/MiSideMP`. Mit `MISIDEMP_NEWS_REPO=owner/repository` kann der Betreiber ein anderes Repository einstellen. Home liest Repository und veröffentlichte Releases über `/v1/news`. Der Launcher prüft beim Start und anschließend alle fünf Minuten auf neue Beiträge. Über das Aktualisieren-Icon lässt sich die Abfrage sofort auslösen. Zuletzt geladene Texte bleiben bei einem Verbindungsfehler verfügbar.
 
-Das Repository ist derzeit privat. Auf dem Hosting-Dienst muss deshalb `MISIDEMP_GITHUB_TOKEN` mit einem auf dieses Repository beschränkten GitHub-Token mit Leserecht für **Contents** gesetzt werden. Der Token gehört ausschließlich in die Server-Umgebung. Er wird nicht an den Launcher übertragen. Die News-Endpunkte machen veröffentlichte Release-Notizen und darin referenzierte Bilder für alle erreichbaren Clients zugänglich.
+Das Standard-Repository ist öffentlich. Wenn der Hosting-Dienst nicht erreichbar ist, lädt der Launcher die öffentlichen Releases direkt von GitHub. Für ein privates Repository muss auf dem Hosting-Dienst `MISIDEMP_GITHUB_TOKEN` mit einem auf dieses Repository beschränkten GitHub-Token mit Leserecht für **Contents** gesetzt werden. Der Token gehört ausschließlich in die Server-Umgebung. Er wird nicht an den Launcher übertragen. Die News-Endpunkte machen veröffentlichte Release-Notizen und darin referenzierte Bilder für alle erreichbaren Clients zugänglich.
 
 Der Titel stammt aus dem Release-Namen, das Datum aus dem Veröffentlichungszeitpunkt und der Inhalt aus den Release-Notizen. Entwürfe und Vorabversionen werden ausgefiltert. Die neuesten 20 Releases werden abgefragt.
 
