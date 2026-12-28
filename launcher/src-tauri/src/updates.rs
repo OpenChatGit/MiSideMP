@@ -12,11 +12,11 @@ fn news_client() -> Result<reqwest::Client, String> {
 async fn public_news() -> Result<Value, String> {
     let response = news_client()?.get(format!("https://api.github.com/repos/{PUBLIC_REPO}/releases?per_page=20"))
         .header("Accept", "application/vnd.github+json").send().await
-        .map_err(|_| "GitHub ist derzeit nicht erreichbar.".to_string())?;
+        .map_err(|_| "GitHub is currently unavailable.".to_string())?;
     if !response.status().is_success() {
-        return Err(format!("GitHub antwortet mit HTTP {}.", response.status()));
+        return Err(format!("GitHub returned HTTP {}.", response.status()));
     }
-    let posts: Vec<Value> = response.json().await.map_err(|_| "Ungültige GitHub-Antwort.".to_string())?;
+    let posts: Vec<Value> = response.json().await.map_err(|_| "Invalid GitHub response.".to_string())?;
     let posts: Vec<_> = posts.into_iter().filter(|p| p["draft"] != true && p["prerelease"] != true).collect();
     Ok(serde_json::json!({"repository": PUBLIC_REPO, "posts": posts}))
 }
@@ -28,9 +28,9 @@ pub async fn news_feed(backend: String) -> Result<Value, String> {
         Err(_) => return public_news().await,
     };
     if !response.status().is_success() {
-        return Err(format!("News-Backend: HTTP {}. Bei privatem GitHub-Repository MISIDEMP_GITHUB_TOKEN prüfen.", response.status()));
+        return Err(format!("News-Backend: HTTP {}. For private repositories, check MISIDEMP_GITHUB_TOKEN.", response.status()));
     }
-    response.json().await.map_err(|_| "Ungültige News-Antwort.".to_string())
+    response.json().await.map_err(|_| "Invalid news response.".to_string())
 }
 #[tauri::command]
 pub async fn news_image(backend: String, tag: String, path: String) -> Result<String, String> {
@@ -41,29 +41,29 @@ pub async fn news_image(backend: String, tag: String, path: String) -> Result<St
         Err(_) => {
             if tag.is_empty() || tag.len() > 200 || path.len() > 512 ||
                 path.split('/').any(|p| p.is_empty() || p == "." || p == ".." || p.contains('\\')) {
-                return Err("Ungültiger Bildpfad.".into());
+                return Err("Invalid image path.".into());
             }
             let mut raw = Url::parse("https://raw.githubusercontent.com/").map_err(|e| e.to_string())?;
-            raw.path_segments_mut().map_err(|_| "Ungültiger Bildpfad.".to_string())?
+            raw.path_segments_mut().map_err(|_| "Invalid image path.".to_string())?
                 .extend(["OpenChatGit", "MiSideMP", &tag]).extend(path.split('/'));
-            client.get(raw).send().await.map_err(|_| "GitHub-Bild nicht erreichbar.".to_string())?
+            client.get(raw).send().await.map_err(|_| "GitHub image unavailable.".to_string())?
         }
     };
-    if !response.status().is_success() { return Err("News-Bild nicht verfügbar.".into()); }
+    if !response.status().is_success() { return Err("News image unavailable.".into()); }
     let mime = response.headers().get(reqwest::header::CONTENT_TYPE).and_then(|v| v.to_str().ok())
         .unwrap_or("").split(';').next().unwrap_or("").trim().to_string();
     if !matches!(mime.as_str(), "image/png" | "image/jpeg" | "image/webp" | "image/gif" | "image/avif" | "image/svg+xml") ||
-        response.content_length().is_some_and(|n| n > 5 * 1024 * 1024) { return Err("Ungültiges News-Bild.".into()); }
-    let bytes = response.bytes().await.map_err(|_| "News-Bild konnte nicht geladen werden.".to_string())?;
-    if bytes.len() > 5 * 1024 * 1024 { return Err("News-Bild ist zu groß.".into()); }
+        response.content_length().is_some_and(|n| n > 5 * 1024 * 1024) { return Err("Invalid news image.".into()); }
+    let bytes = response.bytes().await.map_err(|_| "Could not load news image.".to_string())?;
+    if bytes.len() > 5 * 1024 * 1024 { return Err("News image is too large.".into()); }
     Ok(format!("data:{mime};base64,{}", STANDARD.encode(bytes)))
 }
 #[tauri::command]
 pub fn open_update_link(url: String) -> Result<(), String> {
-    let parsed = Url::parse(&url).map_err(|_| "Ungültiger Link.".to_string())?;
+    let parsed = Url::parse(&url).map_err(|_| "Invalid link.".to_string())?;
     if !matches!(parsed.scheme(), "https" | "http") || parsed.host_str().is_none() ||
         !parsed.username().is_empty() || parsed.password().is_some() {
-        return Err("Nur HTTP- und HTTPS-Links sind erlaubt.".into());
+        return Err("Only HTTP and HTTPS links are allowed.".into());
     }
     #[cfg(target_os = "windows")]
     let mut command = { let mut c = std::process::Command::new("rundll32.exe"); c.arg("url.dll,FileProtocolHandler"); c };

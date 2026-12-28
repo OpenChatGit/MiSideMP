@@ -1,31 +1,31 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MiSideMP</title></head>
 <body>
   <svg id="iconLibrary" class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
   <div class="shell">
-    <header class="titlebar" aria-label="Fenstertitelleiste">
+    <header class="titlebar" aria-label="Window title bar">
       <div id="titleDrag" class="title-drag">
         <img class="title-mark" src="/src/assets/Hearts_logo.svg" alt=""><strong>MiSideMP</strong>
       </div>
       <div class="window-controls">
-        <button id="refreshUpdates" data-icon="refresh" aria-label="Updates aktualisieren" title="Updates aktualisieren"></button>
-        <button id="winMin" aria-label="Minimieren" title="Minimieren"><svg><use href="#i-min"/></svg></button>
-        <button id="winMax" aria-label="Maximieren" title="Maximieren"><svg><use id="maxIcon" href="#i-max"/></svg></button>
-        <button id="winClose" class="close" aria-label="Schließen" title="Schließen"><svg><use href="#i-close"/></svg></button>
+        <button id="refreshUpdates" data-icon="refresh" aria-label="Refresh updates" title="Refresh updates"></button>
+        <button id="winMin" aria-label="Minimize" title="Minimize"><svg><use href="#i-min"/></svg></button>
+        <button id="winMax" aria-label="Maximize" title="Maximize"><svg><use id="maxIcon" href="#i-max"/></svg></button>
+        <button id="winClose" class="close" aria-label="Close" title="Close"><svg><use href="#i-close"/></svg></button>
       </div>
     </header>
     <div class="workspace">
       <aside class="sidebar">
-        <nav aria-label="Hauptnavigation">
+        <nav aria-label="Main navigation">
           <button class="tab active" data-tab="home" title="Home"><svg><use href="#i-home"/></svg><span>Home</span></button>
-          <button class="tab" data-tab="browser" title="Serverbrowser"><svg><use href="#i-servers"/></svg><span>Serverbrowser</span></button>
-          <button class="tab" data-tab="launch" title="Spielstart"><svg><use href="#i-play"/></svg><span>Spielstart</span></button>
-          <button class="tab" data-tab="settings" title="Einstellungen"><svg><use href="#i-settings"/></svg><span>Einstellungen</span></button>
-          <button class="tab" data-tab="dev" id="devTab" title="Entwicklung" hidden><svg><use href="#i-code"/></svg><span>Entwicklung</span></button>
+          <button class="tab" data-tab="browser" title="Server Browser"><svg><use href="#i-servers"/></svg><span>Server Browser</span></button>
+          <button class="tab" data-tab="launch" title="Game Launch"><svg><use href="#i-play"/></svg><span>Game Launch</span></button>
+          <button class="tab" data-tab="settings" title="Settings"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
+          <button class="tab" data-tab="dev" id="devTab" title="Development" hidden><svg><use href="#i-code"/></svg><span>Development</span></button>
         </nav>
         <div class="sidebar-bottom">
-          <label class="dev-toggle" title="Dev-Modus"><svg><use href="#i-code"/></svg><span>Dev-Modus</span><input id="devMode" type="checkbox" aria-label="Dev-Modus"><i aria-hidden="true"></i></label>
+          <label class="dev-toggle" title="Developer Mode"><svg><use href="#i-code"/></svg><span>Developer Mode</span><input id="devMode" type="checkbox" aria-label="Developer Mode"><i aria-hidden="true"></i></label>
         </div>
       </aside>
       <main>
@@ -35,46 +35,47 @@
           <div id="updateFeed" class="update-feed"></div>
         </section>
         <section id="browser" class="page" hidden>
-          <div class="section-head"><div><span class="eyebrow">MULTIPLAYER</span><h2>Serverbrowser</h2></div><button id="refresh" class="primary" data-icon="refresh">Aktualisieren</button></div>
-          <div class="filters"><label>Quelle<select id="source"><option value="lan">Lokales Netzwerk</option><option value="public">Hosting-Dienst</option></select></label><label>LAN-Port<input id="scanPort" type="number" min="1024" max="65534" value="27846"></label></div>
-          <div class="server-list"><div class="list-header"><span>Server</span><span>Status</span><span>Adresse</span></div><div id="rows"><p class="empty">Aktualisieren, um Server zu suchen.</p></div></div>
-          <div class="actions"><button id="joinSelected" class="primary" data-icon="login" disabled>Beitreten</button><span id="selection" class="muted">Kein Server ausgewählt</span></div>
+          <div class="section-head"><div><span class="eyebrow">MULTIPLAYER</span><h2>Server Browser</h2></div><button id="refresh" class="primary" data-icon="refresh">Refresh</button></div>
+          <div class="filters"><label>Source<select id="source"><option value="lan">Local Network</option><option value="public">Hosting Service</option></select></label><label>LAN Port<input id="scanPort" type="number" min="1024" max="65534" value="27846"></label></div>
+          <div class="server-list"><div class="list-header"><span>Server</span><span>Status</span><span>Address</span></div><div id="rows"><p class="empty">Refresh to find servers.</p></div></div>
+          <div class="actions"><button id="joinSelected" class="primary" data-icon="login" disabled>Join</button><span id="selection" class="muted">No server selected</span></div>
         </section>
         <section id="launch" class="page" hidden>
-          <span class="eyebrow">START</span><h2>Spiel starten</h2>
+          <span class="eyebrow">START</span><h2>Launch Game</h2>
           <div class="cards">
-            <article><h3>Server hosten</h3><p>Ein LAN-Spiel oder einen Raum über den Hosting-Dienst erstellen.</p>
-              <label>Servername<input id="serverName" maxlength="48" value="MiSideMP Server"></label>
-              <label>Hosting<select id="hostMode"><option value="host">LAN</option><option value="relay-host">Hosting-Dienst</option></select></label>
-              <button id="host" class="primary" data-icon="server">Hosten und starten</button></article>
-            <article><h3>Direkt verbinden</h3><p>Mit einer IP-Adresse oder einem Hostnamen verbinden.</p>
-              <label>Adresse<input id="address" value="127.0.0.1"></label>
+            <article><h3>Host a Server</h3><p>Create a LAN game or a room through the hosting service.</p>
+              <label>Server Name<input id="serverName" maxlength="48" value="MiSideMP Server"></label>
+              <label>Hosting<select id="hostMode"><option value="host">LAN</option><option value="relay-host">Hosting Service</option></select></label>
+              <button id="host" class="primary" data-icon="server">Host and Launch</button></article>
+            <article><h3>Direct Connect</h3><p>Connect using an IP address or hostname.</p>
+              <label>Address<input id="address" value="127.0.0.1"></label>
               <label>Port<input id="directPort" type="number" min="1024" max="65534" value="27846"></label>
-              <button id="direct" class="primary" data-icon="link">Verbinden und starten</button></article>
-          </div><button id="solo" data-icon="play-circle">Einzelspieler starten</button>
+              <button id="direct" class="primary" data-icon="link">Connect and Launch</button></article>
+          </div><button id="solo" data-icon="play-circle">Launch Singleplayer</button>
         </section>
         <section id="settings" class="page" hidden>
-          <span class="eyebrow">KONFIGURATION</span><h2>Einstellungen</h2>
-          <div class="form"><label>Pfad zu MiSideFull.exe<input id="gamePath" placeholder="C:\\Games\\MiSide\\MiSideFull.exe"></label>
-            <label>GitHub-Repository für Updates<output id="newsRepo">OpenChatGit/MiSideMP</output></label>
-            <p class="muted">Das News-Repository wird vom Hosting-Dienst vorgegeben.</p>
-            <label>Hosting-Dienst<input id="backend" value="http://127.0.0.1:8080"></label>
-            <p class="muted">HTTPS für entfernte Dienste. HTTP ist auf localhost verfügbar.</p>
-            <div class="actions"><button id="save" class="primary" data-icon="save">Speichern</button><button id="health" data-icon="activity">Verbindung prüfen</button></div>
+          <span class="eyebrow">CONFIGURATION</span><h2>Settings</h2>
+          <div class="form"><label>Path to MiSideFull.exe<input id="gamePath" placeholder="C:\\Games\\MiSide\\MiSideFull.exe"></label>
+            <label>GitHub Repository for Updates<output id="newsRepo">OpenChatGit/MiSideMP</output></label>
+            <p class="muted">The hosting service determines the news repository.</p>
+            <label>Hosting Service<input id="backend" value="http://127.0.0.1:8080"></label>
+            <p class="muted">HTTPS is required for remote services. HTTP is available on localhost.</p>
+            <div class="actions"><button id="save" class="primary" data-icon="save">Save</button><button id="health" data-icon="activity">Check Connection</button></div>
           </div>
         </section>
         <section id="dev" class="page" hidden>
-          <span class="eyebrow">DEV MODUS</span><h2>Entwicklung</h2>
-          <div class="cards"><article><h3>Lokaler Hosting-Dienst</h3><p>Startet den Rust-Dienst im Launcher auf localhost.</p>
+          <span class="eyebrow">DEVELOPER MODE</span><h2>Development</h2>
+          <div class="cards"><article><h3>Local Hosting Service</h3><p>Starts the Rust service inside the launcher on localhost.</p>
             <label>Port<input id="servicePort" type="number" min="1024" max="65535" value="8080"></label>
-            <div class="actions"><button id="startService" class="primary" data-icon="play">Starten</button><button id="stopService" data-icon="stop">Stoppen</button></div>
-          </article><article><h3>Diagnose</h3><p>Backend prüfen und das BepInEx-Protokoll lesen.</p>
-            <div class="actions"><button id="devHealth" data-icon="activity">Health Check</button><button id="logs" data-icon="file">Spiel-Log laden</button></div>
-          </article></div><pre id="console" aria-live="polite">Dev Modus aktiv.</pre>
+            <div class="actions"><button id="startService" class="primary" data-icon="play">Start</button><button id="stopService" data-icon="stop">Stop</button></div>
+          </article><article><h3>Diagnostics</h3><p>Check the backend and read the BepInEx log.</p>
+            <div class="actions"><button id="devHealth" data-icon="activity">Health Check</button><button id="logs" data-icon="file">Load Game Log</button></div>
+          </article></div><pre id="console" aria-live="polite">Developer Mode active.</pre>
         </section>
       </main>
     </div>
-    <footer><span class="indicator"></span><span id="status" role="status">Bereit.</span><span class="version">MiSideMP · 1.0</span></footer>
+    <span id="status" class="visually-hidden" role="status">Ready.</span>
+    <div id="notification" class="notification" aria-hidden="true" hidden></div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

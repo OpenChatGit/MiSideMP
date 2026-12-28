@@ -12,5 +12,5 @@
   <rect x="48" y="58" width="105" height="27" rx="13.5" fill="#45283d" stroke="#a84e78"/>
   <text x="100" y="76" fill="#ffb5d1" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="1.5">NEWS TEST</text>
   <text x="48" y="155" fill="#f8eaf1" font-family="Segoe UI,Arial,sans-serif" font-size="54" font-weight="700">MiSideMP</text>
-  <text x="50" y="196" fill="#c7b1c0" font-family="Segoe UI,Arial,sans-serif" font-size="22">Der erste News-Beitrag</text>
+  <text x="50" y="196" fill="#c7b1c0" font-family="Segoe UI,Arial,sans-serif" font-size="22">The first news post</text>
 </svg>

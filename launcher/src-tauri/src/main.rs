@@ -32,7 +32,7 @@ fn backend_url(raw: &str) -> Result<Url, String> {
     if !(url.scheme() == "https" || (url.scheme() == "http" && local)) ||
         !url.username().is_empty() || url.password().is_some() || url.query().is_some() ||
         url.fragment().is_some() || url.path() != "/" {
-        return Err("Backend benötigt HTTPS oder HTTP auf localhost, ohne Pfad oder Zugangsdaten.".into());
+        return Err("The backend requires HTTPS or HTTP on localhost, without a path or credentials.".into());
     }
     Ok(url)
 }
@@ -64,7 +64,7 @@ struct LanReply { #[serde(rename = "Type")] kind: String, #[serde(rename = "Nonc
 struct LanServer { address: String, info: LanInfo }
 #[tauri::command]
 async fn scan_lan(port: u16) -> Result<Vec<LanServer>, String> {
-    if !(1024..65535).contains(&port) { return Err("Ungültiger Port.".into()); }
+    if !(1024..65535).contains(&port) { return Err("Invalid port.".into()); }
     let udp = tokio::net::UdpSocket::bind("0.0.0.0:0").await.map_err(|e| e.to_string())?;
     udp.set_broadcast(true).map_err(|e| e.to_string())?;
     let nonce = Uuid::new_v4().simple().to_string();
@@ -98,15 +98,15 @@ fn find_game() -> Option<String> {
 fn default_game_path() -> String { find_game().unwrap_or_default() }
 fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() }
 fn pending_path() -> Result<PathBuf, String> {
-    Ok(dirs::data_local_dir().ok_or("Lokaler Datenordner fehlt.")?.join("MiSideMP").join("launch").join("pending.json"))
+    Ok(dirs::data_local_dir().ok_or("Local data directory not found.")?.join("MiSideMP").join("launch").join("pending.json"))
 }
 fn validate_game(raw: &str) -> Result<PathBuf, String> {
     let path = std::path::absolute(raw).map_err(|e| e.to_string())?;
     if !path.is_file() || !path.file_name().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case("MiSideFull.exe")) {
-        return Err("Bitte MiSideFull.exe als Spielpfad angeben.".into());
+        return Err("Please select MiSideFull.exe as the game path.".into());
     }
     if !path.parent().unwrap().join("BepInEx/plugins/MiSideMP/MiSideMP.dll").is_file() {
-        return Err("MiSideMP fehlt im gewählten Spielordner.".into());
+        return Err("MiSideMP is missing from the selected game folder.".into());
     }
     Ok(path)
 }
@@ -121,10 +121,10 @@ fn game_running() -> bool {
 }
 #[tauri::command]
 async fn launch_game(options: LaunchOptions) -> Result<String, String> {
-    if !cfg!(windows) { return Err("Der Spielstart benötigt Windows. Browser und Hosting laufen plattformübergreifend.".into()); }
+    if !cfg!(windows) { return Err("Launching the game requires Windows. Browsing and hosting are cross-platform.".into()); }
     let game = validate_game(&options.game_path)?;
-    if game_running() { return Err("MiSide läuft bereits. Bitte zuerst schließen.".into()); }
-    if !(1024..65535).contains(&options.port) { return Err("Ungültiger Port.".into()); }
+    if game_running() { return Err("MiSide is already running. Please close it first.".into()); }
+    if !(1024..65535).contains(&options.port) { return Err("Invalid port.".into()); }
     let name: String = options.name.trim().chars().filter(|c| !c.is_control()).take(48).collect();
     let name = if name.is_empty() { "MiSideMP Server".into() } else { name };
     let mut req = LaunchRequest { token: Uuid::new_v4().simple().to_string(), mode: options.mode.clone(),
@@ -139,21 +139,21 @@ async fn launch_game(options: LaunchOptions) -> Result<String, String> {
                 serde_json::from_value(request(base.as_str(), "/v1/rooms", Some(json!({"name": name, "protocol": PROTOCOL}))).await?)
                     .map_err(|e| e.to_string())?
             } else {
-                let id = Uuid::parse_str(&options.room_id).map_err(|_| "Ungültige Raum-ID.")?;
+                let id = Uuid::parse_str(&options.room_id).map_err(|_| "Invalid room ID.")?;
                 serde_json::from_value(request(base.as_str(), &format!("/v1/rooms/{}/join", id), Some(json!({}))).await?)
                     .map_err(|e| e.to_string())?
             };
             req.relay_url = Some(base.to_string()); req.room_id = Some(ticket.id.to_string());
             req.relay_token = Some(ticket.token.to_string());
         }
-        _ => return Err("Ungültiger Startmodus oder Serveradresse.".into()),
+        _ => return Err("Invalid launch mode or server address.".into()),
     }
     let pending = pending_path()?;
     std::fs::create_dir_all(pending.parent().unwrap()).map_err(|e| e.to_string())?;
     if pending.exists() {
         let expires = std::fs::read(&pending).ok().and_then(|v| serde_json::from_slice::<Value>(&v).ok())
             .and_then(|v| v.get("Expires").and_then(Value::as_u64)).unwrap_or(u64::MAX);
-        if expires >= now() { return Err("Ein Spielstart steht bereits aus.".into()); }
+        if expires >= now() { return Err("A game launch is already pending.".into()); }
         std::fs::remove_file(&pending).map_err(|e| e.to_string())?;
     }
     use std::io::Write;
@@ -165,16 +165,16 @@ async fn launch_game(options: LaunchOptions) -> Result<String, String> {
         Ok(())
     })();
     if result.is_err() { let _ = std::fs::remove_file(&pending); }
-    result.map(|_| "MiSide wurde gestartet.".into())
+    result.map(|_| "MiSide has been launched.".into())
 }
 #[tauri::command]
 fn read_game_log(game_path: String) -> Result<String, String> {
     let path = Path::new(&game_path);
     if !path.file_name().and_then(|s| s.to_str()).is_some_and(|s| s.eq_ignore_ascii_case("MiSideFull.exe")) {
-        return Err("Ungültiger Spielpfad.".into());
+        return Err("Invalid game path.".into());
     }
     use std::io::{Read, Seek, SeekFrom};
-    let mut file = std::fs::File::open(path.parent().ok_or("Spielordner fehlt.")?.join("BepInEx/LogOutput.log"))
+    let mut file = std::fs::File::open(path.parent().ok_or("Game directory not found.")?.join("BepInEx/LogOutput.log"))
         .map_err(|e| e.to_string())?;
     let len = file.metadata().map_err(|e| e.to_string())?.len();
     file.seek(SeekFrom::Start(len.saturating_sub(65536))).map_err(|e| e.to_string())?;
@@ -183,15 +183,15 @@ fn read_game_log(game_path: String) -> Result<String, String> {
 }
 #[tauri::command]
 async fn start_local_service(port: u16, state: tauri::State<'_, LocalService>) -> Result<String, String> {
-    if port < 1024 { return Err("Port muss mindestens 1024 sein.".into()); }
+    if port < 1024 { return Err("Port must be at least 1024.".into()); }
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await.map_err(|e| e.to_string())?;
     let mut guard = state.0.lock().map_err(|e| e.to_string())?;
-    if guard.is_some() { return Err("Lokaler Dienst läuft bereits.".into()); }
+    if guard.is_some() { return Err("The local service is already running.".into()); }
     let (tx, rx) = oneshot::channel(); *guard = Some(tx);
     tauri::async_runtime::spawn(async move {
         let _ = misidemp_service::serve(listener, async { let _ = rx.await; }).await;
     });
-    Ok(format!("Lokaler Dienst läuft auf http://127.0.0.1:{}", port))
+    Ok(format!("Local service running at http://127.0.0.1:{}", port))
 }
 #[tauri::command]
 fn stop_local_service(state: tauri::State<'_, LocalService>) -> Result<(), String> {

@@ -1,50 +1,50 @@
 # MiSideMP Platform
 
-Der Tauri-2-Launcher verwendet Vite für die Oberfläche und Rust für lokale Funktionen. Der separate Rust-Dienst stellt Serverliste und WebSocket-Relay bereit. Die Spielmod läuft weiterhin mit BepInEx auf Windows.
+The Tauri 2 launcher uses Vite for its interface and Rust for local operations. The separate Rust service provides the server list and WebSocket relay. The game mod runs with BepInEx on Windows.
 
-Die Oberfläche verwendet eine Sidebar und eine eigene Titelleiste. Die Titelleiste unterstützt Ziehen und Doppelklick zum Maximieren sowie die Fensterknöpfe zum Minimieren, Maximieren und Schließen.
+The interface includes a sidebar and custom title bar. The title bar supports dragging, double-clicking to maximize, and window controls for minimizing, maximizing, and closing.
 
-## Steam-P2P
+## Steam P2P
 
-Steam-P2P ist für einen späteren Schritt vorgesehen. Launcher und Mod sollen beim Beitritt dieselbe Steam-Lobby-ID erhalten. Die Mod soll die Steam-Verbindung im Spiel öffnen und erst nach erfolgreichem Handshake den Verbindungsstatus setzen. Derzeit funktionieren LAN und das bestehende WebSocket-Relay.
+Steam P2P is planned for a later stage. The launcher and mod should receive the same Steam lobby ID when joining. The mod should open the Steam connection in-game and set the connection status after a successful handshake. LAN and the existing WebSocket relay are currently available.
 
-## Updates auf Home
+## Home News
 
-Der Hosting-Dienst verwendet standardmäßig `OpenChatGit/MiSideMP`. Mit `MISIDEMP_NEWS_REPO=owner/repository` kann der Betreiber ein anderes Repository einstellen. Home liest Repository und veröffentlichte Releases über `/v1/news`. Der Launcher prüft beim Start und anschließend alle fünf Minuten auf neue Beiträge. Über das Aktualisieren-Icon lässt sich die Abfrage sofort auslösen. Zuletzt geladene Texte bleiben bei einem Verbindungsfehler verfügbar.
+The hosting service defaults to `OpenChatGit/MiSideMP`. Set `MISIDEMP_NEWS_REPO=owner/repository` to use another repository. Home loads published releases and the repository name through `/v1/news`. The launcher checks on startup and every five minutes. The refresh icon triggers an immediate check. Previously loaded text remains available when the connection fails.
 
-Das Standard-Repository ist öffentlich. Wenn der Hosting-Dienst nicht erreichbar ist, lädt der Launcher die öffentlichen Releases direkt von GitHub. Für ein privates Repository muss auf dem Hosting-Dienst `MISIDEMP_GITHUB_TOKEN` mit einem auf dieses Repository beschränkten GitHub-Token mit Leserecht für **Contents** gesetzt werden. Der Token gehört ausschließlich in die Server-Umgebung. Er wird nicht an den Launcher übertragen. Die News-Endpunkte machen veröffentlichte Release-Notizen und darin referenzierte Bilder für alle erreichbaren Clients zugänglich.
+The default repository is public. If the hosting service is unavailable, the launcher fetches public releases directly from GitHub. For a private repository, set `MISIDEMP_GITHUB_TOKEN` on the hosting service to a repository-scoped GitHub token with **Contents** read access. Keep the token in the server environment. It is never sent to the launcher. The news endpoints expose published release notes and referenced images to clients that can reach the service.
 
-Der Titel stammt aus dem Release-Namen, das Datum aus dem Veröffentlichungszeitpunkt und der Inhalt aus den Release-Notizen. Entwürfe und Vorabversionen werden ausgefiltert. Die neuesten 20 Releases werden abgefragt.
+The release name supplies the title, the publication time supplies the date, and the release notes supply the body. Drafts and prereleases are filtered out. The launcher requests the 20 most recent releases.
 
-GitHub-Flavored Markdown unterstützt Überschriften, Listen, Tabellen, Checklisten, Codeblöcke und Bilder. Bilder können per HTTPS oder relativ zum Repository am Release-Tag eingebunden werden, etwa `![Bild](assets/update.png)`. Das Bild muss am jeweiligen Tag vorhanden sein. Relative Bilder werden über den Dienst geladen und funktionieren auch bei privaten Repositories. Das erste alleinstehende Bild wird als Beitragsbanner angezeigt.
+GitHub-Flavored Markdown supports headings, lists, tables, checklists, code blocks, and images. Images can use HTTPS or a repository-relative path at the release tag, such as `![Image](assets/update.png)`. The image must exist at that tag. Relative images can be loaded through the service for private repositories. The first standalone image becomes the post banner.
 
 ```markdown
-## Neue Funktionen
+## New Features
 
-![Vorschau](assets/update.png)
+![Image](assets/update.png)
 
-- Serverbrowser verbessert
-- Fehler beim Verbinden behoben
+- Improved server browser
+- Fixed connection issues
 ```
 
-## Entwicklung
+## Development
 
-Im Ordner `launcher` einmal `npm install` ausführen. Für die Desktop-App anschließend `npm run dev:desktop` starten. Tauri startet Vite automatisch. Änderungen an CSS und JavaScript werden per HMR übernommen. Änderungen an Rust lösen einen nativen Neubau aus.
+Run `npm install` once in `launcher`. Then run `npm run dev:desktop` for the desktop app. Tauri starts Vite automatically. CSS and JavaScript changes use hot module replacement. Rust changes trigger a native rebuild.
 
-Mit `npm run dev` läuft die UI-Vorschau unter `http://127.0.0.1:1420`. Ohne Tauri werden native Aktionen simuliert. Der Dev Mode im Launcher bietet den lokalen Hosting-Dienst, einen Health Check und den Zugriff auf das Spielprotokoll.
+Run `npm run dev` for the browser preview at `http://127.0.0.1:1420`. Native actions are simulated outside Tauri. Developer Mode provides the local hosting service, a health check, and access to the game log.
 
-Für Tauri werden Rust und die jeweiligen Plattformvoraussetzungen benötigt. Windows verwendet WebView2. Linux benötigt die Tauri-Systembibliotheken und macOS die Xcode Command Line Tools.
+Tauri requires Rust and the platform prerequisites. Windows uses WebView2. Linux requires the Tauri system libraries, and macOS requires the Xcode Command Line Tools.
 
 ## Hosting
 
-Im Plattformordner startet `cargo run -p misidemp-service` den Dienst auf `127.0.0.1:8080`. Über `MISIDEMP_BIND` lässt sich die Bind-Adresse ändern. Ein Container kann mit `docker build -f service/Dockerfile -t misidemp-service .` gebaut werden.
+Run `cargo run -p misidemp-service` from the platform directory to start the service on `127.0.0.1:8080`. Set `MISIDEMP_BIND` to change the bind address. Build a container with `docker build -f service/Dockerfile -t misidemp-service .`.
 
-Für entfernte Verbindungen einen HTTPS-Reverse-Proxy mit WebSocket-Unterstützung vor den Dienst setzen und seine HTTPS-Adresse im Launcher eintragen. Der Dienst verwaltet zwei Spieler je Raum. Die eigentliche Spielwelt läuft auf den Spielerrechnern. Der Dienst leitet die Daten über das Relay weiter.
+For remote connections, place an HTTPS reverse proxy with WebSocket support in front of the service and enter its HTTPS address in the launcher. The service manages two players per room. The game world runs on the players' computers, and the service relays their data.
 
-Der Dienst ist ein Entwicklungsprototyp. Vor öffentlichem Betrieb sind insbesondere Rate-Limits, Missbrauchsschutz, Monitoring und TLS am Proxy einzurichten. Räume liegen im Arbeitsspeicher und gehen beim Neustart verloren.
+The service is a development prototype. Before public operation, configure rate limits, abuse protection, monitoring, and TLS at the proxy. Rooms are stored in memory and disappear on restart.
 
-## Builds und Tests
+## Builds and Tests
 
-Mit `npm run tauri -- build` im Ordner `launcher` lassen sich plattformspezifische Pakete bauen. Die Windows-Einzeldatei lässt sich auch mit `npm run tauri -- build --no-bundle` erzeugen.
+Run `npm run tauri -- build` in `launcher` to build platform packages. For a standalone Windows executable, run `npm run tauri -- build --no-bundle`.
 
-Der Netzwerktest liegt in `../MultiplayerTests`. Bei laufendem Dienst kann `MISIDEMP_TEST_BACKEND=http://127.0.0.1:8080` gesetzt werden. Anschließend `dotnet run --project ../MultiplayerTests/MultiplayerTests.csproj -c Release` ausführen.
+The network test is in `../MultiplayerTests`. With the service running, set `MISIDEMP_TEST_BACKEND=http://127.0.0.1:8080`, then run `dotnet run --project ../MultiplayerTests/MultiplayerTests.csproj -c Release`.

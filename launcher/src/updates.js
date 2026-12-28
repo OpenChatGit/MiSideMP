@@ -26,7 +26,7 @@ function markdownBody(post, repo, loadImage) {
         const path = decodeURIComponent(new URL(raw.replace(/^\//, ""), "https://news.invalid/").pathname.slice(1));
         img.removeAttribute("src"); img.loading = "lazy"; img.decoding = "async";
         void loadImage(post.tag_name, path).then(src => { img.src = src; }).catch(() => {
-          img.classList.add("image-failed"); img.alt ||= "Bild konnte nicht geladen werden";
+          img.classList.add("image-failed"); img.alt ||= "Image could not be loaded";
         });
         continue;
       } catch { img.remove(); continue; }
@@ -34,7 +34,7 @@ function markdownBody(post, repo, loadImage) {
     const src = safeUrl(raw, imageBase, true);
     if (!raw || !src) { img.remove(); continue; }
     img.src = src; img.loading = "lazy"; img.decoding = "async";
-    img.addEventListener("error", () => { img.classList.add("image-failed"); img.alt ||= "Bild konnte nicht geladen werden"; });
+    img.addEventListener("error", () => { img.classList.add("image-failed"); img.alt ||= "Image could not be loaded"; });
   }
   const headings = new Map();
   for (const heading of body.querySelectorAll("h1,h2,h3,h4,h5,h6")) {
@@ -60,7 +60,7 @@ function markdownBody(post, repo, loadImage) {
 }
 function dateLabel(date) {
   const d = new Date(date);
-  return date && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" }).format(d) : "";
+  return date && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric" }).format(d) : "";
 }
 function postElement(post, repo, first, loadImage) {
   const el = document.createElement(first ? "article" : "details");
@@ -81,7 +81,7 @@ function postElement(post, repo, first, loadImage) {
   el.append(head, body);
   if (post.html_url && safeUrl(post.html_url, "https://github.com/")) {
     const a = document.createElement("a"); a.className = "release-link";
-    a.href = post.html_url; a.dataset.external = a.href; a.textContent = "Auf GitHub ansehen ↗"; el.append(a);
+    a.href = post.html_url; a.dataset.external = a.href; a.textContent = "View on GitHub ↗"; el.append(a);
   }
   return el;
 }
@@ -96,7 +96,7 @@ export function createUpdates({ call, native, getBackend, openFeed }) {
   function loadImage(tag, path) {
     if (native) return call("news_image", { backend: getBackend(), tag, path });
     return fetch(`${proxy}/v1/news/image?${new URLSearchParams({ tag, path })}`).then(async response => {
-      if (!response.ok) throw Error("Bild nicht verfügbar.");
+      if (!response.ok) throw Error("Image unavailable.");
       const blob = await response.blob();
       return new Promise((resolve, reject) => {
         const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob);
@@ -107,11 +107,11 @@ export function createUpdates({ call, native, getBackend, openFeed }) {
     feed.replaceChildren();
     if (!posts.length) {
       const p = document.createElement("p"); p.className = "empty-feed";
-      p.textContent = "Für dieses Repository gibt es noch keine veröffentlichten Releases."; feed.append(p); return;
+      p.textContent = "This repository has no published releases yet."; feed.append(p); return;
     }
     feed.append(postElement(posts[0], repo, true, loadImage));
     if (posts.length > 1) {
-      const h = document.createElement("h3"); h.className = "older-heading"; h.textContent = "Frühere Updates"; feed.append(h);
+      const h = document.createElement("h3"); h.className = "older-heading"; h.textContent = "Previous Updates"; feed.append(h);
       for (const post of posts.slice(1)) feed.append(postElement(post, repo, false, loadImage));
     }
   }
@@ -126,7 +126,7 @@ export function createUpdates({ call, native, getBackend, openFeed }) {
         if (cached?.repository && Array.isArray(cached.posts)) render(cached.posts, cached.repository);
       } catch { /* cache unavailable */ }
     }
-    inFlight = true; refresh.disabled = true; status.textContent = "Lade Updates …";
+    inFlight = true; refresh.disabled = true; status.textContent = "Loading updates …";
     try {
       let result;
       if (native) result = await call("news_feed", { backend });
@@ -136,14 +136,14 @@ export function createUpdates({ call, native, getBackend, openFeed }) {
         result = await response.json();
       }
       if (getBackend() !== backend) return;
-      if (!result.repository || !Array.isArray(result.posts)) throw Error("Ungültige News-Antwort.");
+      if (!result.repository || !Array.isArray(result.posts)) throw Error("Invalid news response.");
       document.getElementById("newsRepo").textContent = result.repository;
       render(result.posts, result.repository);
       try { localStorage.setItem(`misidemp-news:${backend}`, JSON.stringify(result)); } catch { /* storage full */ }
-      status.textContent = `GitHub · ${result.repository} · Aktualisiert.`;
+      status.textContent = `GitHub · ${result.repository} · Updated.`;
     } catch (error) {
       if (getBackend() === backend) {
-        status.textContent = `Updates konnten nicht geladen werden. ${error?.message || String(error || "Unbekannter Fehler.")}`;
+        status.textContent = `Could not load updates. ${error?.message || String(error || "Unknown error.")}`;
         errorBox.textContent = status.textContent; errorBox.hidden = false;
       }
     } finally {
@@ -158,7 +158,7 @@ export function createUpdates({ call, native, getBackend, openFeed }) {
     e.preventDefault();
     const url = safeUrl(a.dataset.external, "https://github.com/");
     if (!url) return;
-    if (native) void call("open_update_link", { url }).catch(() => { status.textContent = "Link konnte nicht geöffnet werden."; });
+    if (native) void call("open_update_link", { url }).catch(() => { status.textContent = "Could not open link."; });
     else window.open(url, "_blank", "noopener,noreferrer");
   });
   const timer = setInterval(() => { if (!document.hidden) void load(); }, 300000);
